@@ -361,23 +361,23 @@ body{background:#e8e5db;background-image:repeating-linear-gradient(0deg,transpar
       <div id="mpTelaEscolha">
         <p style="color:#aaa;font-size:.82rem;margin-bottom:14px;text-align:center;">Escolha um pacote e pague com cartão, PIX ou boleto via Kiwify:</p>
         <div class="token-planos">
-          <div class="token-plano" onclick="iniciarCompraKiwify(10,'10 Planos',KIWIFY_PACOTES[0].checkoutUrl)">
+          <div class="token-plano" onclick="iniciarCompraKiwify(5,'5 Planos',KIWIFY_PACOTES[0].checkoutUrl)">
             <span class="tp-badge">BÁSICO</span>
+            <span class="tp-qtd">5</span>
+            <span class="tp-label">planos</span>
+            <span class="tp-preco">R$ 9,90<br><small>R$ 1,98/plano</small></span>
+          </div>
+          <div class="token-plano destaque" onclick="iniciarCompraKiwify(10,'10 Planos',KIWIFY_PACOTES[1].checkoutUrl)">
+            <span class="tp-badge">⭐ POPULAR</span>
             <span class="tp-qtd">10</span>
             <span class="tp-label">planos</span>
-            <span class="tp-preco">R$ 9,90<br><small>R$ 0,99/plano</small></span>
+            <span class="tp-preco">R$ 19,90<br><small>R$ 1,99/plano</small></span>
           </div>
-          <div class="token-plano destaque" onclick="iniciarCompraKiwify(30,'30 Planos',KIWIFY_PACOTES[1].checkoutUrl)">
-            <span class="tp-badge">⭐ POPULAR</span>
-            <span class="tp-qtd">30</span>
-            <span class="tp-label">planos</span>
-            <span class="tp-preco">R$ 19,90<br><small>R$ 0,66/plano</small></span>
-          </div>
-          <div class="token-plano" onclick="iniciarCompraKiwify(100,'100 Planos',KIWIFY_PACOTES[2].checkoutUrl)">
+          <div class="token-plano" onclick="iniciarCompraKiwify(25,'25 Planos',KIWIFY_PACOTES[2].checkoutUrl)">
             <span class="tp-badge">PRO</span>
-            <span class="tp-qtd">100</span>
+            <span class="tp-qtd">25</span>
             <span class="tp-label">planos</span>
-            <span class="tp-preco">R$ 49,90<br><small>R$ 0,49/plano</small></span>
+            <span class="tp-preco">R$ 39,90<br><small>R$ 1,60/plano</small></span>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 14px;background:#0d1e0d;border:1px solid #27ae60;border-radius:8px;">
@@ -2427,9 +2427,9 @@ function cancelarCompraMp(){
 // criado no painel da Kiwify (Produtos → [...] → Ver Links), e configure o
 // mesmo mapeamento produto→créditos no backend (ver kiwify_webhook.py).
 var KIWIFY_PACOTES = [
-  {qtd:10,  titulo:'10 Planos',  checkoutUrl:'https://pay.kiwify.com.br/SEU_LINK_10'},
-  {qtd:30,  titulo:'30 Planos',  checkoutUrl:'https://pay.kiwify.com.br/SEU_LINK_30'},
-  {qtd:100, titulo:'100 Planos', checkoutUrl:'https://pay.kiwify.com.br/SEU_LINK_100'}
+  {qtd:5,  titulo:'5 Planos',  checkoutUrl:'https://pay.kiwify.com.br/TXFZMzZ'},
+  {qtd:10, titulo:'10 Planos', checkoutUrl:'https://pay.kiwify.com.br/QhbEyja'},
+  {qtd:25, titulo:'25 Planos', checkoutUrl:'https://pay.kiwify.com.br/3A9KBal'}
 ];
 
 var KIWIFY_POLLING_TIMER = null;
