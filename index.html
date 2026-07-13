@@ -2259,7 +2259,7 @@ function fecharTokenModal(){
 
 // URL base do backend — configurada pelo admin no painel
 function getMpBackendUrl(){
-  try{return localStorage.getItem('bncc_backend_url')||'';}catch(e){return '';}
+  try{return localStorage.getItem('bncc_backend_url')||'https://planosc-backend-f2n9.onrender.com';}catch(e){return 'https://planosc-backend-f2n9.onrender.com';}
 }
 
 // Estado da compra em andamento
@@ -2632,7 +2632,7 @@ var PROFESSOR_ATUAL = null;
 var SESSION_TOKEN = '';
 
 function getApiBase(){
-  try{return (localStorage.getItem('bncc_backend_url')||'').replace(/\/+$/,'');}catch(e){return '';}
+  try{return (localStorage.getItem('bncc_backend_url')||'https://planosc-backend-f2n9.onrender.com').replace(/\/+$/,'');}catch(e){return 'https://planosc-backend-f2n9.onrender.com';}
 }
 
 async function apiFetch(path, opts){
@@ -3035,7 +3035,7 @@ async function solicitarLinkAcesso(){
     return;
   }
 
-  var base=(function(){try{return localStorage.getItem('bncc_backend_url')||'';}catch(e){return '';}})();
+  var base=(function(){try{return localStorage.getItem('bncc_backend_url')||'https://planosc-backend-f2n9.onrender.com';}catch(e){return 'https://planosc-backend-f2n9.onrender.com';}})();
   if(!base){
     err.textContent='⚠️ Backend não configurado. Fale com o administrador.';
     return;
@@ -3064,7 +3064,7 @@ async function solicitarLinkAcesso(){
 
 // Chamado ao voltar do link do e-mail (?login_token=...)
 async function verificarLinkAcesso(token){
-  var base=(function(){try{return localStorage.getItem('bncc_backend_url')||'';}catch(e){return '';}})();
+  var base=(function(){try{return localStorage.getItem('bncc_backend_url')||'https://planosc-backend-f2n9.onrender.com';}catch(e){return 'https://planosc-backend-f2n9.onrender.com';}})();
   if(!base) return false;
   try{
     var resp=await fetch(base+'/api/auth/verificar?token='+encodeURIComponent(token));
