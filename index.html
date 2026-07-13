@@ -509,6 +509,33 @@ body{background:#e8e5db;background-image:repeating-linear-gradient(0deg,transpar
         <div class="admin-status info" id="adminKeyStatus" style="display:none;"></div>
       </div>
 
+      <!-- Upload de Logo -->
+      <div class="admin-section">
+        <h3>🖼️ Logo da Instituição</h3>
+        <div style="background:#0f1923;border:1px solid #1a5276;border-radius:8px;padding:16px;margin-bottom:14px;">
+          <div id="logoDropZone" style="border:2px dashed #2c3e50;border-radius:8px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;" 
+               onclick="document.getElementById('logoFileInput').click()"
+               ondragover="event.preventDefault();this.style.borderColor='#1a5276';this.style.background='#1a2535';"
+               ondragleave="this.style.borderColor='#2c3e50';this.style.background='transparent';"
+               ondrop="handleLogoDrop(event)">
+            <div id="logoPreviewContainer" style="display:none;margin-bottom:12px;">
+              <img id="logoPreview" src="" alt="Logo preview" style="max-width:180px;max-height:80px;object-fit:contain;border-radius:4px;">
+            </div>
+            <div id="logoPlaceholder">
+              <span style="font-size:2rem;color:#1a5276;">📎</span>
+              <p style="color:#aaa;font-size:.82rem;margin:8px 0 4px;">Arraste sua logo ou clique para selecionar</p>
+              <p style="color:#666;font-size:.7rem;">PNG, JPG ou SVG • Máx. 2MB</p>
+            </div>
+          </div>
+          <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoFileSelect(event)">
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn-admin btn-admin-pri" onclick="salvarLogoNoStorage()">💾 Salvar logo</button>
+            <button class="btn-admin btn-admin-dan" onclick="removerLogo()">🗑 Remover logo</button>
+          </div>
+          <div class="admin-status info" id="logoStatus" style="display:none;margin-top:10px;"></div>
+        </div>
+      </div>
+
       <!-- Mercado Pago -->
       <div class="admin-section">
         <h3>💳 Mercado Pago — Configuração</h3>
@@ -2011,11 +2038,26 @@ async function exportDocx(){
     var carga   = document.getElementById('cargaHoraria').value||'';
     var refs    = document.getElementById('referencias').value||'';
 
-    // ── logo via URL ──
+    // ── logo via upload (localStorage) ou URL fallback ──
     var logoData;
     try{
-      var logoResp=await fetch(window.LOGO_URL);
-      logoData=await logoResp.arrayBuffer();
+      // Tenta obter do localStorage primeiro (upload drag & drop)
+      var logoBase64=getLogoBase64();
+      if(logoBase64){
+        // Converter base64 para ArrayBuffer
+        var base64Data=logoBase64.split(',')[1]||logoBase64;
+        var binaryString=atob(base64Data);
+        var len=binaryString.length;
+        var bytes=new Uint8Array(len);
+        for(var i=0;i<len;i++)bytes[i]=binaryString.charCodeAt(i);
+        logoData=bytes.buffer;
+      }else{
+        // Fallback para URL antiga se existir
+        if(window.LOGO_URL){
+          var logoResp=await fetch(window.LOGO_URL);
+          logoData=await logoResp.arrayBuffer();
+        }
+      }
     }catch(e){
       logoData=null;
       console.warn('Logo não carregado:',e);
@@ -2838,6 +2880,100 @@ function adminApagarChave(){
   try{localStorage.removeItem('groq_api_key');}catch(e){}
   document.getElementById('adminKeyInput').value='';
   adminStatus('adminKeyStatus','err','🗑 Chave removida. A IA está desativada.');
+}
+
+// ── LOGO DRAG & DROP ───────────────────────────────────────────────────────
+var logoAtualBase64='';
+
+function handleLogoDrop(e){
+  e.preventDefault();
+  var zone=document.getElementById('logoDropZone');
+  zone.style.borderColor='#2c3e50';
+  zone.style.background='transparent';
+  var file=e.dataTransfer.files[0];
+  if(file) processarLogoFile(file);
+}
+
+function handleLogoFileSelect(e){
+  var file=e.target.files[0];
+  if(file) processarLogoFile(file);
+}
+
+function processarLogoFile(file){
+  if(!file.type.startsWith('image/')){
+    mostrarLogoStatus('err','⚠️ Apenas arquivos de imagem são permitidos.');
+    return;
+  }
+  if(file.size > 2*1024*1024){
+    mostrarLogoStatus('err','⚠️ Arquivo muito grande. Máximo 2MB.');
+    return;
+  }
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    logoAtualBase64=ev.target.result;
+    mostrarPreviewLogo(logoAtualBase64);
+    mostrarLogoStatus('ok','✅ Logo carregada! Clique em "Salvar logo" para guardar.');
+  };
+  reader.onerror=function(){
+    mostrarLogoStatus('err','❌ Erro ao ler arquivo.');
+  };
+  reader.readAsDataURL(file);
+}
+
+function mostrarPreviewLogo(base64){
+  var img=document.getElementById('logoPreview');
+  var container=document.getElementById('logoPreviewContainer');
+  var placeholder=document.getElementById('logoPlaceholder');
+  img.src=base64;
+  container.style.display='block';
+  placeholder.style.display='none';
+}
+
+function salvarLogoNoStorage(){
+  if(!logoAtualBase64){
+    mostrarLogoStatus('err','⚠️ Selecione uma logo primeiro.');
+    return;
+  }
+  try{
+    localStorage.setItem('planosc_logo',logoAtualBase64);
+    mostrarLogoStatus('ok','✅ Logo salva com sucesso! Ela aparecerá nos planos gerados.');
+    setTimeout(function(){document.getElementById('logoStatus').style.display='none';},4000);
+  }catch(e){
+    mostrarLogoStatus('err','❌ Erro ao salvar. A logo pode ser muito grande para o localStorage.');
+  }
+}
+
+function removerLogo(){
+  if(!confirm('Remover a logo salva?'))return;
+  try{localStorage.removeItem('planosc_logo');}catch(e){}
+  logoAtualBase64='';
+  document.getElementById('logoPreview').src='';
+  document.getElementById('logoPreviewContainer').style.display='none';
+  document.getElementById('logoPlaceholder').style.display='block';
+  mostrarLogoStatus('err','🗑 Logo removida.');
+}
+
+function carregarLogoDoStorage(){
+  try{
+    var saved=localStorage.getItem('planosc_logo');
+    if(saved){
+      logoAtualBase64=saved;
+      mostrarPreviewLogo(saved);
+      mostrarLogoStatus('info','ℹ️ Logo carregada do armazenamento local.');
+    }
+  }catch(e){}
+}
+
+function mostrarLogoStatus(tipo,msg){
+  var el=document.getElementById('logoStatus');
+  el.textContent=msg;
+  el.className='admin-status '+tipo;
+  el.style.display='block';
+}
+
+// Função para obter a logo (usada na geração do PDF)
+function getLogoBase64(){
+  try{return localStorage.getItem('planosc_logo')||null;}catch(e){return null;}
 }
 
 function adminListarRascunhos(){
